@@ -1,0 +1,76 @@
+# .github/workflows/sam_daily_ingest.yml
+# Place this file in your repo at: .github/workflows/sam_daily_ingest.yml
+#
+# This runs the SAM.gov ingestion every morning at 7am CT (13:00 UTC)
+# and saves results to your data lake (configured via env vars below).
+#
+# Setup:
+#   1. In your GitHub repo → Settings → Secrets and Variables → Actions
+#   2. Add secret: SAM_API_KEY = your SAM.gov API key
+#   3. Add secret: DATA_LAKE_PATH or configure your cloud storage below
+
+name: SAM.gov Daily Contract Ingestion
+
+on:
+  schedule:
+    - cron: "0 13 * * 1-5"   # 7am CT, Mon–Fri
+  workflow_dispatch:           # allow manual runs from GitHub UI
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install requests pandas python-dotenv
+
+      - name: Run SAM ingestion
+        env:
+          SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
+        run: |
+          python sam_ingestion.py
+
+      - name: Upload results as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sam-results-${{ github.run_id }}
+          path: data_lake/raw/
+          retention-days: 90
+
+      # ── Optional: push to cloud storage ──────────────────────────
+      # Uncomment and configure one of these if you use cloud storage:
+
+      # AWS S3:
+      # - name: Upload to S3
+      #   env:
+      #     AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      #     AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      #   run: |
+      #     aws s3 sync data_lake/raw/ s3://your-bucket/sam-data/raw/
+
+      # Azure Blob:
+      # - name: Upload to Azure
+      #   uses: azure/CLI@v1
+      #   with:
+      #     azcliversion: latest
+      #     inlineScript: |
+      #       az storage blob upload-batch \
+      #         --account-name ${{ secrets.AZURE_STORAGE_ACCOUNT }} \
+      #         --destination sam-data/raw \
+      #         --source data_lake/raw/
+
+      # Google Cloud Storage:
+      # - name: Upload to GCS
+      #   uses: google-github-actions/upload-cloud-storage@v2
+      #   with:
+      #     path: data_lake/raw/
+      #     destination: your-bucket/sam-data/raw/
