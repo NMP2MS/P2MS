@@ -17,7 +17,7 @@ COMPETITORS = [
     # Format: {"name": "Company Name", "uei": "XXXXXXXXXXX"}
     # UEI is optional but strongly recommended for accurate matching
 
-    {"name": "Competitor One Inc",       "uei": ""},   # ← fill in
+    {"HDT": "HDT EXPEDITIONARY SYSTEMS INC",       "uei": "MNS7TJ9KVTJ1"},   # ← fill in
     {"name": "Competitor Two LLC",       "uei": ""},   # ← fill in
     {"name": "Competitor Three Corp",    "uei": ""},   # ← fill in
 
