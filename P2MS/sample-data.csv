@@ -1,0 +1,11 @@
+Date,Type,Part Number,Description,Old Vendor,New Vendor,PO Number,Buyer,Old Unit Price,New Unit Price,Quantity,Notes
+2026-01-14,Price reduction,SAMPLE-1001,Hex bolt 3/8-16 x 1 zinc,Sample Fastener Co,Sample Fastener Co,PO-90001,Buyer A,0.42,0.36,5000,Annual pricing renegotiated
+2026-02-03,Vendor switch,SAMPLE-1002,Aluminum sheet 0.063 x 48 x 96,Demo Metals Inc,Example Alloy Supply,PO-90002,Buyer A,148.50,131.25,40,Moved to second source after RFQ
+2026-02-21,Price reduction,SAMPLE-1003,Hydraulic hose assembly,Test Fluid Power,Test Fluid Power,PO-90003,Buyer B,86.00,79.10,120,Volume break at 100 pcs
+2026-03-10,Vendor switch,SAMPLE-1004,Panel mount LED indicator,Placeholder Electric,Mock Components LLC,PO-90004,Buyer B,12.75,9.80,300,
+2026-04-02,Price reduction,SAMPLE-1005,"Gasket, neoprene 1/8""",Sample Seal Works,Sample Seal Works,PO-90005,Buyer A,3.20,2.95,1000,
+2026-05-18,Vendor switch,SAMPLE-1006,Steel tube 2x2x.120 wall,Demo Metals Inc,Example Alloy Supply,PO-90006,Buyer A,9.85,8.40,600,Freight included
+2026-06-07,Price reduction,SAMPLE-1007,Wire harness assembly,Mock Components LLC,Mock Components LLC,PO-90007,Buyer B,214.00,198.00,25,
+2026-07-22,Price reduction,SAMPLE-1008,Paint - polyurethane gallon,Sample Coatings,Sample Coatings,PO-90008,Buyer A,62.00,64.50,30,Cost increase - surcharge accepted
+2026-09-15,Vendor switch,SAMPLE-1009,Caster 5in swivel w/ brake,Test Industrial Supply,Sample Fastener Co,PO-90009,Buyer B,24.60,19.90,200,
+2026-11-04,Price reduction,SAMPLE-1010,Hinge stainless 3in,Placeholder Electric,Placeholder Electric,PO-90010,Buyer A,7.40,6.85,450,

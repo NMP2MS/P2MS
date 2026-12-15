@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purchasing Savings Tracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>Purchasing Savings Tracker</h1>
+      <p class="subtitle">Price reductions and vendor switches</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-export" class="btn">Export CSV</button>
+      <label class="btn">
+        Import CSV
+        <input type="file" id="file-import" accept=".csv,text/csv" hidden>
+      </label>
+    </div>
+  </header>
+
+  <div id="backup-banner" class="banner" role="status">
+    <span>Your entries are saved only in this browser. Export a CSV backup regularly, because clearing browser data deletes them.</span>
+    <span id="last-export" class="muted"></span>
+  </div>
+
+  <main>
+    <section class="tiles" aria-label="Summary">
+      <div class="tile"><div class="tile-label">Savings this year</div><div class="tile-value" id="t-ytd">$0</div></div>
+      <div class="tile"><div class="tile-label">This quarter</div><div class="tile-value" id="t-qtd">$0</div></div>
+      <div class="tile"><div class="tile-label">This month</div><div class="tile-value" id="t-mtd">$0</div></div>
+      <div class="tile"><div class="tile-label">Entries (all time)</div><div class="tile-value" id="t-count">0</div></div>
+    </section>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Add a savings entry</h2>
+      <form id="entry-form" novalidate>
+        <input type="hidden" name="id">
+        <div class="grid">
+          <label>Date<input type="date" name="date" required></label>
+          <label>Type
+            <select name="type" required>
+              <option value="Price reduction">Price reduction</option>
+              <option value="Vendor switch">Vendor switch</option>
+            </select>
+          </label>
+          <label>Part number<input type="text" name="partNumber" required></label>
+          <label class="span-2">Description<input type="text" name="description"></label>
+          <label id="lbl-old-vendor">Old vendor<input type="text" name="oldVendor" required list="vendor-list"></label>
+          <label id="lbl-new-vendor">New vendor<input type="text" name="newVendor" list="vendor-list"></label>
+          <label>PO number<input type="text" name="poNumber"></label>
+          <label>Buyer<input type="text" name="buyer" list="buyer-list"></label>
+          <label>Old unit price ($)<input type="number" name="oldPrice" step="0.0001" min="0" required></label>
+          <label>New unit price ($)<input type="number" name="newPrice" step="0.0001" min="0" required></label>
+          <label>Quantity<input type="number" name="qty" step="any" min="0" required></label>
+          <label class="span-full">Notes<input type="text" name="notes"></label>
+        </div>
+        <datalist id="vendor-list"></datalist>
+        <datalist id="buyer-list"></datalist>
+        <div class="form-footer">
+          <div id="live-savings" class="live-savings" aria-live="polite"></div>
+          <div class="form-buttons">
+            <button type="button" id="btn-cancel" class="btn" hidden>Cancel edit</button>
+            <button type="submit" id="btn-save" class="btn btn-primary">Add entry</button>
+          </div>
+        </div>
+        <div id="form-error" class="form-error" role="alert"></div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="charts-title">
+      <h2 id="charts-title">Savings charts</h2>
+      <p class="muted small">Charts follow the filters below.</p>
+      <div class="charts">
+        <figure class="chart chart-wide">
+          <figcaption>Savings by month</figcaption>
+          <div id="chart-month"></div>
+        </figure>
+        <figure class="chart">
+          <figcaption>Savings by type</figcaption>
+          <div id="chart-type"></div>
+        </figure>
+        <figure class="chart">
+          <figcaption>Top vendors by savings (new vendor)</figcaption>
+          <div id="chart-vendor"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="table-title">
+      <h2 id="table-title">Entries</h2>
+      <div class="filters">
+        <label>Year<select id="f-year"><option value="">All</option></select></label>
+        <label>Type
+          <select id="f-type">
+            <option value="">All</option>
+            <option value="Price reduction">Price reduction</option>
+            <option value="Vendor switch">Vendor switch</option>
+          </select>
+        </label>
+        <label>Vendor<select id="f-vendor"><option value="">All</option></select></label>
+        <label>Buyer<select id="f-buyer"><option value="">All</option></select></label>
+        <label class="grow">Search<input type="search" id="f-search" placeholder="Part, PO, description, notes"></label>
+        <div class="filtered-total">Filtered total: <strong id="filtered-total">$0</strong></div>
+      </div>
+      <div class="table-wrap">
+        <table id="entries-table">
+          <thead>
+            <tr>
+              <th data-sort="date">Date</th>
+              <th data-sort="type">Type</th>
+              <th data-sort="partNumber">Part</th>
+              <th data-sort="description">Description</th>
+              <th data-sort="oldVendor">Old vendor</th>
+              <th data-sort="newVendor">New vendor</th>
+              <th data-sort="poNumber">PO</th>
+              <th data-sort="buyer">Buyer</th>
+              <th data-sort="oldPrice" class="num">Old price</th>
+              <th data-sort="newPrice" class="num">New price</th>
+              <th data-sort="qty" class="num">Qty</th>
+              <th data-sort="savings" class="num">Savings</th>
+              <th><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="empty-msg" class="muted">No entries yet. Add one above, or import a CSV.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script src="js/csv.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
